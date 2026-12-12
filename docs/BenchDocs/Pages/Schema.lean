@@ -236,7 +236,7 @@ omitted."
   * Logical core count. Linux: `/proc/cpuinfo`. Windows: `NUMBER_OF_PROCESSORS` env.
 * * `hostname`
   * string | null
-  * `hostname(1)` or env-var fallback (`HOSTNAME` / `COMPUTERNAME`).
+  * `LEAN_BENCH_HOST` if set (empty records `null`), else `hostname(1)` or env-var fallback (`HOSTNAME` / `COMPUTERNAME`).
 * * `exe_name`
   * string
   * Basename of the running executable.

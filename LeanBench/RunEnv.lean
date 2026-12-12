@@ -82,9 +82,24 @@ private def tryRun (cmd : String) (args : Array String) : IO (Option String) := 
       pure none
   catch _ => pure none
 
-/-- Best-effort hostname: try `hostname` (POSIX), fall back to the
-`HOSTNAME` / `COMPUTERNAME` env vars. Each step swallows errors. -/
-private def detectHostname : IO (Option String) := do
+/-- Environment variable overriding the recorded hostname. When set,
+its value is recorded verbatim instead of probing the machine; an
+empty value records no hostname. Unset keeps the default probe. -/
+def hostOverrideEnvVar : String := "LEAN_BENCH_HOST"
+
+/-- Apply a `LEAN_BENCH_HOST` value: `none` (unset) defers to the
+probe, `some ""` records no hostname, anything else is used as-is. -/
+def resolveHostOverride : Option String → Option (Option String)
+  | none    => none
+  | some "" => some none
+  | some h  => some (some h)
+
+/-- Best-effort hostname: honour `LEAN_BENCH_HOST` if set, otherwise
+try `hostname` (POSIX), falling back to the `HOSTNAME` /
+`COMPUTERNAME` env vars. Each step swallows errors. -/
+def detectHostname : IO (Option String) := do
+  if let some h := resolveHostOverride (← IO.getEnv hostOverrideEnvVar) then
+    return h
   match ← tryRun "hostname" #[] with
   | some h => return some h
   | none =>
