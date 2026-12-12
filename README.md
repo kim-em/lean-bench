@@ -125,6 +125,12 @@ hashing, preparation, sidecar writes, and autotuner gaps are outside regions.
 Clock reads and boxed IO dispatch overhead remain inside. Sidecars are flushed
 on exceptions as well as successful completion.
 
+To keep the machine's hostname out of published results, set
+`LEAN_BENCH_HOST` to the label to record instead (for example
+`LEAN_BENCH_HOST=dev-desktop`). It replaces the `hostname` field in JSONL
+rows and the `host=` suffix in report headers; an empty value records no
+hostname. When unset, lean-bench probes `hostname(1)` as before.
+
 ## Fixed-problem benchmarks
 
 For workloads with a single canonical input — "this hard problem

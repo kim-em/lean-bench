@@ -297,6 +297,38 @@ def testRunEnvAlwaysPresentFields : IO UInt32 := do
     return 1
   return 0
 
+/-- Spawn this binary in `_host_probe` mode with `LEAN_BENCH_HOST`
+    set to `value` (or removed when `none`) and return the hostname
+    `RunEnv.capture` recorded, as JSON. -/
+private def probeHost (value : Option String) : IO String := do
+  let out ← IO.Process.output {
+    cmd := (← IO.appPath).toString
+    args := #["_host_probe"]
+    env := #[(RunEnv.hostOverrideEnvVar, value)]
+    stdin := .null }
+  return out.stdout.trimAscii.toString
+
+/-- `LEAN_BENCH_HOST` replaces the recorded hostname; an empty value
+    records `null`; unset keeps the probe (here: whatever the machine
+    reports, which must differ from the override sentinel). -/
+def testRunEnvHostOverride : IO UInt32 := do
+  let overridden ← probeHost (some "bench-host-override")
+  unless overridden == "\"bench-host-override\"" do
+    IO.eprintln s!"LEAN_BENCH_HOST not honoured: {overridden}"
+    return 1
+  let empty ← probeHost (some "")
+  unless empty == "null" do
+    IO.eprintln s!"empty LEAN_BENCH_HOST should record null: {empty}"
+    return 1
+  let unset ← probeHost none
+  if unset == "\"bench-host-override\"" then
+    IO.eprintln "unset LEAN_BENCH_HOST still overrode hostname"
+    return 1
+  unless RunEnv.resolveHostOverride none == none do
+    IO.eprintln "resolveHostOverride none should defer to the probe"
+    return 1
+  return 0
+
 /-- "Missing metadata is handled explicitly rather than silently
     omitted" — verify each best-effort field renders as JSON `null`
     rather than disappearing from the object when the underlying
@@ -617,6 +649,7 @@ def runTests : IO UInt32 := do
     , ("env.captureKeyset",          testRunEnvCaptureKeyset)
     , ("env.alwaysPresent",          testRunEnvAlwaysPresentFields)
     , ("env.nullsForMissing",        testRunEnvNullsForMissing)
+    , ("env.hostOverride",           testRunEnvHostOverride)
     , ("emit.parametric",            testParametricEmitKeys)
     , ("emit.fixed",                 testFixedEmitKeys)
     , ("parse.extraKey",             testParseAcceptsExtraKey)
@@ -655,4 +688,10 @@ def main (args : List String) : IO UInt32 :=
   match args with
   | "_child" :: _ => LeanBench.Cli.dispatch args
   | "_probe_floor" :: _ => LeanBench.Cli.dispatch args
+  | "_host_probe" :: _ => do
+    let env ← RunEnv.capture
+    IO.println (match env.hostname with
+      | some h => Lean.Json.compress (.str h)
+      | none   => "null")
+    return 0
   | _ => runTests
