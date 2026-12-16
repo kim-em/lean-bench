@@ -44,7 +44,7 @@ deriving Inhabited
 expected stdout literal and any normalisers. -/
 structure TempProjRun where
   args : Array String
-  expected : StrLit
+  expected : VersoCodeBlock
   normalise : Array Normaliser
   expectExit : Nat := 0
 
@@ -125,7 +125,7 @@ relative to the project root. -/
 def tempProjFile : CodeBlockExpander
   | args, str => do
     let cfg ← FileConfig.parser.run args
-    addFile { path := cfg.path, contents := str.getString }
+    addFile { path := cfg.path, contents := str.getVersoCodeBlock }
     -- Render: a paragraph reading `In <path>:` (with the path in
     -- fixed-width via Inline.code), followed by the file body as a
     -- code block. Keeps file blocks visually distinct from the
@@ -136,7 +136,7 @@ def tempProjFile : CodeBlockExpander
             Verso.Doc.Inline.code $(quote cfg.path),
             Verso.Doc.Inline.text ":"
           ]),
-      ← `(Verso.Doc.Block.code $(quote str.getString))
+      ← `(Verso.Doc.Block.code $(quote str.getVersoCodeBlock))
     ]
 
 structure RunConfig where
@@ -191,7 +191,7 @@ def tempProjRun : CodeBlockExpander
     -- reads as a terminal session: the command line, then the
     -- expected output. This distinguishes a tempProjRun from the
     -- preceding tempProjFile blocks in the same directive.
-    let rendered := s!"$ lake exe {cfg.args}\n{str.getString}"
+    let rendered := s!"$ lake exe {cfg.args}\n{str.getVersoCodeBlock}"
     return #[← `(Verso.Doc.Block.code $(quote rendered))]
 
 /-! ## The outer directive -/

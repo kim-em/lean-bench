@@ -121,15 +121,15 @@ private def buildPromptLine (cfg : BenchConfig) : String :=
 
 /-- Render the bench block as a terminal-style code block: a synthetic
 `$ <command>` prompt line, followed by the literal expected output. -/
-private def renderBenchBlock (cfg : BenchConfig) (str : StrLit) : DocElabM Term := do
-  let body := s!"{buildPromptLine cfg}\n{str.getString}"
+private def renderBenchBlock (cfg : BenchConfig) (str : VersoCodeBlock) : DocElabM Term := do
+  let body := s!"{buildPromptLine cfg}\n{str.getVersoCodeBlock}"
   `(Verso.Doc.Block.code $(quote body))
 
 /-- Render a benchTranscript block as just the literal body (no
 synthetic prompt — the body usually already includes one or is verbatim
 external output). -/
-private def renderTranscriptBlock (str : StrLit) : DocElabM Term := do
-  `(Verso.Doc.Block.code $(quote str.getString))
+private def renderTranscriptBlock (str : VersoCodeBlock) : DocElabM Term := do
+  `(Verso.Doc.Block.code $(quote str.getVersoCodeBlock))
 
 /-! ## The `bench` directive -/
 
@@ -151,7 +151,7 @@ the configured normalisers.
 
 Throws (logs an error) on any mismatch; returns nothing useful.
 -/
-private def runAndCheck (cfg : BenchConfig) (str : StrLit) : DocElabM Unit := do
+private def runAndCheck (cfg : BenchConfig) (str : VersoCodeBlock) : DocElabM Unit := do
   let normalisers ←
     match parseNormalisers cfg.normalise with
     | .ok ns => pure ns

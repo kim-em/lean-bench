@@ -37,7 +37,7 @@ comma-separated OR logic (`--tag sort,fast` matches benchmarks with
 either tag). `--filter Sort` matches benchmarks whose name contains
 "Sort" as a substring. See `https://kim-em.github.io/lean-bench/Quickstart/`.
 
-CLI parsing uses `Cli` (mhuisi/lean4-cli). The flag-parser plumbing
+CLI parsing uses `Cli` (leanprover/lean4-cli). The flag-parser plumbing
 and override builders live in [`LeanBench.Cli.Parse`](Cli/Parse.lean);
 the subcommand handler implementations live in
 [`LeanBench.Cli.Handlers`](Cli/Handlers.lean).
