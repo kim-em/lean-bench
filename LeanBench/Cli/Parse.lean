@@ -13,7 +13,7 @@ public section
 CLI plumbing shared across all subcommand handlers:
 
 - `Cli.ParseableType` instances for `Float`, `ParamSchedule`, `CacheMode`
-  (mhuisi/lean4-cli ships only `Nat` / `Int` / `String` / `Bool`).
+  (leanprover/lean4-cli ships only `Nat` / `Int` / `String` / `Bool`).
 - `parsedFlag?` / `configOverrideFromParsed` / `fixedConfigOverrideFromParsed`
   to lift CLI flags into `ConfigOverride` / `FixedConfigOverride`.
 - Tag- and name-filter machinery (`splitTags`, `matchEntry`, `parseFilters`,

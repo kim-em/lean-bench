@@ -201,3 +201,9 @@ benchmark you're going to commit to a CI baseline.
 The verdict is a thresholded log-log slope (`|β| ≤ 0.15` over the
 trimmed tail), not a statistical test. β's sign tells you direction;
 read the raw ratios for magnitude.
+
+## Lean toolchain
+
+This repository tracks stable Lean releases only (no release candidates); the current
+version is in [`lean-toolchain`](lean-toolchain). It is kept current by an AI agent, see
+[kim-em/toolchain-bumps](https://github.com/kim-em/toolchain-bumps).
